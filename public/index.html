@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f2f5f2">
+    <title>Account access | Local API</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script defer src="/ui.js"></script>
+    <script defer src="/bootstrap.js"></script>
+</head>
+<body>
+    <div class="page-frame">
+        <header class="topbar">
+            <a class="wordmark" href="/" aria-label="Local API home">
+                <span class="wordmark-mark" aria-hidden="true">L</span>
+                <span>LOCAL<span class="wordmark-light">/ID</span></span>
+            </a>
+            <div class="service-state"><span class="state-dot"></span> SERVICE ONLINE</div>
+        </header>
+
+        <main>
+            <section class="page-heading" aria-labelledby="page-title">
+                <p class="eyebrow">IDENTITY SERVICE <span>01 / 02</span></p>
+                <h1 id="page-title">Account access</h1>
+                <p class="heading-caption">Manage a local account with a verified session.</p>
+            </section>
+
+            <section class="workspace" aria-label="Account tools">
+                <section class="access-panel" aria-labelledby="access-title">
+                    <div class="panel-kicker"><span>01</span> AUTHENTICATE</div>
+                    <div id="auth-view">
+                        <h2 id="access-title">Welcome back</h2>
+                        <div class="mode-switch" role="group" aria-label="Account action">
+                            <button class="mode-button is-active" type="button" data-mode="login" aria-pressed="true">Sign in</button>
+                            <button class="mode-button" type="button" data-mode="register" aria-pressed="false">Create account</button>
+                        </div>
+                        <form id="auth-form" novalidate>
+                            <label class="field" id="name-field" hidden>
+                                <span>Full name</span>
+                                <input id="name" name="name" type="text" autocomplete="name" maxlength="100" placeholder="Ada Lovelace">
+                            </label>
+                            <label class="field">
+                                <span>Email address</span>
+                                <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+                            </label>
+                            <label class="field">
+                                <span>Password</span>
+                                <input id="password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="72" placeholder="At least 8 characters">
+                            </label>
+                            <button class="primary-button" id="auth-submit" type="submit">
+                                <span>Sign in</span><span aria-hidden="true">↗</span>
+                            </button>
+                            <p class="form-message" id="auth-message" role="status" aria-live="polite"></p>
+                        </form>
+                    </div>
+
+                    <div id="session-view" hidden>
+                        <h2 id="session-heading">Session active</h2>
+                        <p class="session-email" id="session-email"></p>
+                        <div class="session-id"><span>ACCOUNT ID</span><strong id="session-id"></strong></div>
+                        <button class="secondary-button" id="sign-out" type="button">Sign out <span aria-hidden="true">↗</span></button>
+                    </div>
+                    <div class="panel-footnote"><span class="footnote-line"></span> ENCRYPTED CREDENTIALS · JWT SESSION</div>
+                </section>
+
+                <section class="lookup-panel" aria-labelledby="lookup-title">
+                    <div class="lookup-topline">
+                        <div class="panel-kicker"><span>02</span> USER RECORD</div>
+                        <span class="access-badge" id="access-badge">LOCKED</span>
+                    </div>
+                    <h2 id="lookup-title">Look up by ID</h2>
+                    <p class="lookup-caption">REQUEST <code>GET /api/users/:id</code></p>
+                    <form id="lookup-form" class="lookup-form">
+                        <label class="field" for="user-id">
+                            <span>User ID</span>
+                            <div class="input-action">
+                                <input id="user-id" name="id" type="text" inputmode="numeric" pattern="[0-9]+" placeholder="e.g. 1" required disabled>
+                                <button class="lookup-button" id="lookup-submit" type="submit" aria-label="Look up user" disabled>↗</button>
+                            </div>
+                        </label>
+                        <p class="form-message" id="lookup-message" role="status" aria-live="polite">Sign in to query your account.</p>
+                    </form>
+                    <div class="record-result" id="record-result" aria-live="polite" hidden>
+                        <h3 id="record-name"></h3>
+                        <p id="record-email"></p>
+                        <div class="record-meta">
+                            <span>ID <b id="record-id"></b></span>
+                            <span id="record-created"></span>
+                        </div>
+                    </div>
+                    <div class="record-empty" id="record-empty" aria-hidden="true">
+                        <span class="empty-index">RESPONSE</span>
+                        <span class="empty-rule"></span>
+                        <span class="empty-mark">—</span>
+                    </div>
+                    <p class="privacy-note"><span aria-hidden="true">●</span> Records are scoped to the signed-in account.</p>
+                </section>
+            </section>
+        </main>
+
+        <footer class="page-footer">
+            <span>LOCAL ACCOUNT SERVICE</span>
+            <span>PORT <b>3000</b> <i></i> API <b>/api</b></span>
+        </footer>
+    </div>
+</body>
+</html>
