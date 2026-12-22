@@ -2,6 +2,8 @@
 
 Express REST API with JWT bearer authentication and a local SQLite database. User passwords are stored as bcrypt hashes; password hashes are never included in API responses. Authenticated user routes only allow access to the account identified by the token.
 
+The Express app also serves a browser interface at `/` for login, registration, and looking up the authenticated user's record by ID.
+
 ## Run
 
 Requires Node.js 20. Install dependencies and start the server:
@@ -13,7 +15,7 @@ JWT_SECRET="replace-with-a-random-secret-at-least-32-characters" npm start
 
 The database is created at `data/users.sqlite`. Set `DATABASE_PATH` to choose another path and `PORT` to change the default port (`3000`). Keep `JWT_SECRET` private and stable across restarts; tokens expire after one hour.
 
-Run the API tests with `npm test`.
+Run the API and UI Jest tests with `npm test`.
 
 ## Endpoints
 

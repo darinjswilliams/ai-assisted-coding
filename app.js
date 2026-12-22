@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const express = require('express');
 const jwt = require('jsonwebtoken');
+const path = require('node:path');
 
 function publicUser(user) {
     return {
@@ -37,6 +38,7 @@ function createApp({ database, jwtSecret = process.env.JWT_SECRET } = {}) {
 
     const app = express();
     app.use(express.json({ limit: '10kb' }));
+    app.use(express.static(path.join(__dirname, 'public')));
 
     const findUserById = database.prepare('SELECT * FROM users WHERE id = ?');
     const findUserByEmail = database.prepare('SELECT * FROM users WHERE email = ? COLLATE NOCASE');
