@@ -1,3 +1,8 @@
+/**
+ * Integration tests for the Express API and SQLite-backed account routes.
+ * Each test receives a fresh application state while the database is reset per test.
+ */
+
 const request = require('supertest');
 const { createApp } = require('./app');
 const { createDatabase } = require('./database');
@@ -5,9 +10,11 @@ const { createDatabase } = require('./database');
 const database = createDatabase(':memory:');
 const app = createApp({ database, jwtSecret: 'test-secret-with-at-least-32-characters' });
 
+// Reset account records before every test and close the database after the suite.
 beforeEach(() => database.exec('DELETE FROM users'));
 afterAll(() => database.close());
 
+// Verify the account page is served with the expected UI assets.
 test('serves the account interface at the root path', async () => {
     const response = await request(app).get('/');
 
@@ -16,6 +23,7 @@ test('serves the account interface at the root path', async () => {
     expect(response.text).toContain('/ui.js');
 });
 
+// Confirm registration creates a usable account without leaking password hashes.
 test('registers a user and returns a JWT without exposing the password hash', async () => {
     const response = await request(app)
         .post('/api/auth/register')
@@ -28,6 +36,7 @@ test('registers a user and returns a JWT without exposing the password hash', as
     expect(response.body.user).not.toHaveProperty('password_hash');
 });
 
+// Exercise normalized email uniqueness and incorrect login credentials.
 test('rejects duplicate registration and invalid credentials', async () => {
     await request(app)
         .post('/api/auth/register')
@@ -43,6 +52,7 @@ test('rejects duplicate registration and invalid credentials', async () => {
     expect(invalid.status).toBe(401);
 });
 
+// Verify authentication is required and operations are scoped to the JWT owner.
 test('requires a valid JWT and limits user CRUD to the token owner', async () => {
     const registration = await request(app)
         .post('/api/auth/register')
@@ -63,6 +73,7 @@ test('requires a valid JWT and limits user CRUD to the token owner', async () =>
     expect(updated.body.user.name).toBe('Ada Byron');
 });
 
+// Verify login succeeds and deleting the account invalidates its token.
 test('logs in and deletes the authenticated user', async () => {
     const registration = await request(app)
         .post('/api/auth/register')
@@ -83,6 +94,7 @@ test('logs in and deletes the authenticated user', async () => {
     expect(staleToken.status).toBe(401);
 });
 
+// Confirm malformed registration fields are rejected by API validation.
 test('rejects invalid registration data', async () => {
     const response = await request(app)
         .post('/api/auth/register')
@@ -90,6 +102,7 @@ test('rejects invalid registration data', async () => {
     expect(response.status).toBe(400);
 });
 
+// Confirm an authenticated request can retrieve the expected user profile.
 test('returns the authenticated user by ID', async () => {
     const registration = await request(app)
         .post('/api/auth/register')

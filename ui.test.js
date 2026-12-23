@@ -1,11 +1,17 @@
 /** @jest-environment jsdom */
 
+/**
+ * Browser interaction tests for the account interface and API client helpers.
+ * The jsdom environment is configured so tests can mount the real HTML and UI module.
+ */
+
 const fs = require('node:fs');
 const path = require('node:path');
 const { createApiClient, initApp } = require('./public/ui');
 
 const html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
 
+// Mount the real page HTML and initialize the UI with a mock API.
 function mountApp(api, session) {
     document.open();
     document.write(html);
@@ -15,15 +21,19 @@ function mountApp(api, session) {
     initApp({ api });
 }
 
+// Dispatch a bubbling submit event for form interaction tests.
 function submit(element) {
     element.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 }
 
+// Allow promise-based UI handlers to settle after an event dispatch.
 async function flushAsyncHandlers() {
     await new Promise(resolve => setTimeout(resolve, 0));
 }
 
+// Exercise mounted account-interface states and interactions.
 describe('account interface', () => {
+    // Verify switching modes reveals the registration name field and updates labels.
     test('switches between sign-in and registration fields', () => {
         mountApp({});
         const registerButton = document.querySelector('[data-mode="register"]');
@@ -35,6 +45,7 @@ describe('account interface', () => {
         expect(document.querySelector('#auth-submit').textContent).toContain('Create account');
     });
 
+    // Verify a successful login creates the tab session and unlocks lookup controls.
     test('logs in, stores the session for this tab, and enables ID lookup', async () => {
         const session = { user: { id: 12, name: 'Ada Lovelace', email: 'ada@example.com' }, token: 'signed-token' };
         const api = { login: jest.fn().mockResolvedValue(session) };
@@ -51,6 +62,7 @@ describe('account interface', () => {
         expect(document.querySelector('#session-heading').textContent).toBe('Ada Lovelace');
     });
 
+    // Verify registration payloads are sent and API failures use the accessible error state.
     test('registers with the entered name and reports API errors accessibly', async () => {
         const api = { register: jest.fn().mockRejectedValue(new Error('Email already exists.')) };
         mountApp(api);
@@ -68,6 +80,7 @@ describe('account interface', () => {
         expect(document.querySelector('#auth-message').dataset.state).toBe('error');
     });
 
+    // Verify authenticated lookup requests render the returned user record.
     test('looks up a user by ID using the active JWT', async () => {
         const session = { user: { id: 12, name: 'Ada Lovelace', email: 'ada@example.com' }, token: 'signed-token' };
         const api = {
@@ -86,6 +99,7 @@ describe('account interface', () => {
         expect(document.querySelector('#record-id').textContent).toBe('12');
     });
 
+    // Verify sign-out removes tab state and restores the signed-out interface.
     test('clears the session on sign out', async () => {
         const session = { user: { id: 12, name: 'Ada Lovelace', email: 'ada@example.com' }, token: 'signed-token' };
         mountApp({}, session);
@@ -97,7 +111,9 @@ describe('account interface', () => {
     });
 });
 
+// Exercise direct API-client request construction.
 describe('API client', () => {
+    // Verify protected user requests include the JWT bearer authorization header.
     test('sends bearer token when requesting a user record', async () => {
         const fetchImpl = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ user: { id: 7 } }) });
         const api = createApiClient(fetchImpl);
